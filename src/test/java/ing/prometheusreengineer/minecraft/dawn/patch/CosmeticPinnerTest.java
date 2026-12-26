@@ -57,6 +57,7 @@ class CosmeticPinnerTest {
         assertNull(CosmeticPinner.unionJar(null));
         assertNull(CosmeticPinner.unionJar(path), "no entry in it");
         assertNull(CosmeticPinner.unionJar(path.replace("feather.jar", "missing.jar") + "%23207!/x"));
+        assertNull(CosmeticPinner.unionJar("/feather\0.jar%23207!/x"), "not a path at all");
     }
 
     @Test

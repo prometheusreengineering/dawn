@@ -92,6 +92,19 @@ class PrometheusDawnTest {
     }
 
     @Test
+    void withoutAProxyDawnKeepsItsOwnServers() {
+        System.setProperty("prometheus.dawn.port", "70000"); // no such port: nothing to fall back from
+        String url = System.getenv("DAWN_API_URL");
+        Path before = DawnFolder.get();
+        try {
+            new PrometheusDawn().init(new PatchContext("dawn", "fabric", "9.9.9"));
+        } finally {
+            DawnFolder.set(before);
+        }
+        assertEquals(url, System.getenv("DAWN_API_URL"), "not redirected");
+    }
+
+    @Test
     void theOldFolderMovesOverWithoutOverwriting() throws IOException {
         Path old = dir.resolve("instance").resolve("prometheus").resolve("dawn");
         Path folder = dir.resolve("config").resolve("dawn");
