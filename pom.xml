@@ -7,7 +7,7 @@
     <groupId>ing.prometheusreengineer.minecraft</groupId>
     <artifactId>prometheus</artifactId>
     <version>2.1.0-dawn</version>
-    <description>The Prometheus' patch for Dawn Client.</description>
+    <description>The Prometheus patch for Dawn Client.</description>
 
     <repositories>
         <repository>
@@ -48,7 +48,7 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.10.3</version>
+            <version>5.14.4</version>
             <scope>test</scope>
         </dependency>
         <!-- jsonproxy logs through the game's Log4j -->
@@ -140,7 +140,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.6.1</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -186,7 +186,7 @@
         <maven.compiler.release>8</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jsonproxy.version>2.0.2</jsonproxy.version>
-        <verity-api.version>1.0.2</verity-api.version>
-        <minecraft-lib.version>1.1.0</minecraft-lib.version>
+        <verity-api.version>2.1.0</verity-api.version>
+        <minecraft-lib.version>1.1.1</minecraft-lib.version>
     </properties>
 </project>

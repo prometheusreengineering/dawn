@@ -24,7 +24,7 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 
 ### Building and testing
 
-You need JDK 9 or newer (CI uses 25) and Maven; IntelliJ's bundled Maven works. `mvn verify` writes
+You need JDK 9 or newer (CI uses 25) and Maven (`nix develop` provides both); IntelliJ's bundled Maven works. `mvn verify` writes
 `target/prometheus-<version>-dawn.jar`, with jsonproxy and verity-api inside, renamed under
 `ing.prometheusreengineer.minecraft.dawn.shadow`. The code is plain Java 8, and the build checks it, so one jar runs
 in every game Dawn ships, from Forge 1.8.9 (Java 8) to the newest Fabric and NeoForge.

@@ -8,6 +8,7 @@ libs
 .junie/
 captures/
 .DS_Store
+.direnv/
 # Verity runs (.github/workflows/verity.yml)
 /loader/
 /deps/
