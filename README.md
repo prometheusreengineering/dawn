@@ -53,6 +53,7 @@ To use another folder, set the `PROMETHEUS_FOLDER` environment variable. Inside 
 |:----------------------|-------------------------------------------------------------------------------|
 | `dawn/config.json`    | Settings, written with the defaults on first start (below).                   |
 | `dawn/equipped.json`  | What you equip, kept on this computer.                                         |
+| `dawn/cosmetics.json` | Every cosmetic Dawn has ever listed, so ones it takes out stay available.       |
 | `dawn/captures/`      | Every answer Dawn's servers sent, if you want to look inside.                  |
 | `dawn/mappings.json`  | Where Prometheus found Dawn's cosmetics in its code, so the next start is quicker. |
 | `logs/dawn.log`       | What Prometheus did, and anything that went wrong. Attach it to bug reports.   |
