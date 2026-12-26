@@ -4,6 +4,7 @@ import ing.prometheusreengineer.jsonproxy.Captures;
 import ing.prometheusreengineer.jsonproxy.Config;
 import ing.prometheusreengineer.jsonproxy.ProxyServer;
 import ing.prometheusreengineer.minecraft.dawn.patch.CosmeticPinner;
+import ing.prometheusreengineer.minecraft.dawn.rules.LegacyCosmetics;
 import ing.prometheusreengineer.minecraft.dawn.rules.PrometheusDawnRules;
 import ing.prometheusreengineer.minecraft.dawn.verity.VerityChecks;
 import ing.prometheusreengineer.minecraft.log.Log;
@@ -57,6 +58,7 @@ public final class PrometheusDawn implements PrometheusPatch {
             return;
         }
 
+        LegacyCosmetics.start();
         boolean launched = unlinkLauncher(config);
         if (config.pin()) {
             CosmeticPinner.start();

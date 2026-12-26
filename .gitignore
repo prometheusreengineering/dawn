@@ -12,8 +12,8 @@ captures/
 /loader/
 /deps/
 /prometheus/
-# The running dawn-fake (.github/scripts/fake_start.sh)
-/fake/
-/verity-fake.json
+# minecraft-dawn-data's snapshot and the running replay (.github/scripts/replay_start.sh)
+/replay/
+/verity-replay.json
 /verity-report/
-/verity-fake-report/
+/verity-replay-report/

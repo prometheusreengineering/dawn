@@ -30,18 +30,18 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * The wardrobe of a signed-in Dawn, against dawn-fake ({@code .github/dawn-fake}), Dawn's backend on loopback:
- * Dawn signed in as the fake's user, the proxy answered its owned cosmetics with the whole catalog, and equipping
+ * The wardrobe of a signed-in Dawn, played back from a recording of the test account (minecraft-dawn-data's snapshot):
+ * Dawn signed in as the recording's user, the proxy answered its owned cosmetics with the whole catalog, and equipping
  * a cosmetic through the proxy, as the wardrobe does, is answered, saved, read back and pinned on the local player, a
  * second one in another slot is worn with it, and unequipping them undoes all that.
  * <br>
  * Nobody uses the wardrobe in CI, so the checks send the wardrobe's own request, {@code PUT /cosmetics/equipped}, to the
  * proxy at {@code DAWN_API_URL}. Like the wardrobe, each request carries the whole loadout: unequipping sends it without
- * the slot. The fake's user owns one cosmetic; the cosmetics equipped are the first two of the catalog by
+ * the slot. The account owns only what the recording says; the cosmetics equipped are the first two of the catalog by
  * id with different slots, whatever the account owns.
  */
 final class SignedInChecks {
-    private static final String SIGNED_IN = "dawn signed in as the fake's user";
+    private static final String SIGNED_IN = "dawn signed in as the recorded user";
     private static final String OWNED = "owned cosmetics answered with the whole catalog";
     private static final String EQUIP = "equipping a cosmetic is answered, saved and read back";
     private static final String PINNED = "the equipped cosmetic is pinned on the local player";
