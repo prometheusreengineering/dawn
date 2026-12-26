@@ -97,4 +97,10 @@ class PrometheusDawnConfigTest {
         assertEquals("http://override.test", config.url(9100));
         assertFalse(config.enabled());
     }
+
+    @Test
+    void defaultsThatCannotBeWrittenAreStillUsed() throws IOException {
+        write("in the way");
+        assertEquals(8099, PrometheusDawnConfig.load(file.resolve("config.json")).port());
+    }
 }
