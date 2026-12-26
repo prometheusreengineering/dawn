@@ -35,7 +35,7 @@ state is static; `FeatherMapping` and `CosmeticPinner` run on a jar built at tes
 client (`patch/fixture`), end to end, through Dawn Loader's mod folder. Coverage goes to `target/site/jacoco`.
 
 On every pull request, CI also starts the patch in game on every Minecraft version Dawn ships, on Linux and Windows,
-replaying a signed-in session, plus one game against Dawn's real server, so no account is involved and pull requests
+signed in to a fake Dawn backend, plus one game against Dawn's real server, so no account is involved and pull requests
 from forks run it too. The
 Tests, Games and Coverage checks on the pull request show the results, and the Coverage check marks the lines your
 change added that nothing ran.
@@ -87,7 +87,7 @@ from the next run on. Fabric versions get
 NeoForge versions get Dawn's client as its launcher installs it, from the manifest (`dawn_targets.py fetch`): its mods
 in the mods folder; its libraries, natives, library versions (Forge) and LWJGL agent (NeoForge) through
 `.github/classpath-agent`; and on Forge the Mixin setup the launcher passes on its command line, from a jar in the mods
-folder. Every game is signed in to a recording of the test account (`.github/scripts/replay_start.sh`), and
+folder. Every game is signed in to dawn-fake (`.github/dawn-fake`, started by `.github/scripts/fake_start.sh`), and
 `verity/VerityChecks` checks that the launcher link is off (the games start with `dawn.ipc.enabled=true`, as the
 launcher's do), the proxy takes Dawn's requests and unlocks the catalog, and the pinner finds Dawn's cosmetics map in the
 client Dawn Loader downloaded (it fails when a Dawn update moves it); then `verity/SignedInChecks` equips, pins and

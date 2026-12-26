@@ -7,9 +7,8 @@ name: Verity
 # ones get Dawn's client from the manifest, as Dawn's launcher installs it (dawn_targets.py fetch, ClasspathAgent).
 #
 # The games use Verity's offline account, so no client signs in to Microsoft. The verity jobs run every version signed
-# in to a recorded session of the test account (minecraft-dawn-data's snapshot, played back on loopback) and check the
-# wardrobe, as minecraft-essential's games replay Essential's. The live job runs one version without a Dawn login
-# against Dawn's real server, so a change to Dawn's API shows the same day. This workflow needs no account, no token
+# in to dawn-fake, Dawn's backend on loopback for a made-up user (.github/dawn-fake), and check the wardrobe. The live
+# job runs one version without a Dawn login against Dawn's real server, so a change to Dawn's API shows the same day. This workflow needs no account, no token
 # and no environment.
 #
 # Unit tests run in the build (Linux) and in their own job on Windows; every game runs with the JaCoCo
@@ -61,7 +60,7 @@ env:
   LOADER_REF: ${{ inputs.loader_ref }}
   # The JaCoCo the build's unit tests use, for the games' agent and the coverage report.
   JACOCO: "0.8.14"
-  # The live job's one game: the version minecraft-dawn-data records.
+  # The live job's one game.
   LIVE_TARGET: 1.21.11-fabric
 
 jobs:
@@ -91,7 +90,11 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "25"
+          # The last one builds; dawn-fake's agent is tested on the others too.
+          java-version: |
+            8
+            17
+            25
           cache: maven
       # Runs the unit tests too, with coverage (target/jacoco.exec).
       - name: Build
@@ -109,16 +112,17 @@ jobs:
           name: prometheus-dawn
           path: target/prometheus-*-dawn.jar
           if-no-files-found: error
-      # What the coverage job reports the unit tests against. The games ran the classes their agent dumped instead.
+      # What the coverage job reports the unit tests against: JaCoCo only matches its data to the exact classes that ran.
+      # The games ran the classes their agent dumped instead.
       - uses: actions/upload-artifact@v7
         with:
-          name: classes
+          name: classes-linux
           path: target/classes/
           if-no-files-found: error
           retention-days: 7
       # The games' agent, and the CLI that makes the coverage report.
       # Cached by version: Maven Central sometimes answers 404 or 429 to CI.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: jacoco
         with:
           path: jacoco/
@@ -182,6 +186,13 @@ jobs:
           javac --release 8 -Xlint:-options -d agent-classes .github/classpath-agent/ClasspathAgent.java
           echo 'Premain-Class: ClasspathAgent' > agent-classes/manifest.txt
           jar --create --file deps/dawn/classpath-agent.jar --manifest agent-classes/manifest.txt -C agent-classes ClasspathAgent.class
+      # Dawn's backend for the games, with its agent on the oldest and newest Java they run on (.github/dawn-fake).
+      - name: Build and test dawn-fake
+        run: |
+          export FAKE_JVMS="$JAVA_HOME_8_X64:$JAVA_HOME_17_X64"
+          mvn -B -f .github/dawn-fake/pom.xml package
+          mkdir -p deps/dawn-fake
+          cp .github/dawn-fake/server/target/dawn-fake.jar .github/dawn-fake/agent/target/dawn-fake-agent.jar deps/dawn-fake/
       - name: Find every version Dawn ships
         run: python3 -I .github/scripts/dawn_targets.py plan
       - uses: actions/upload-artifact@v7
@@ -208,7 +219,11 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "25"
+          # The last one builds; dawn-fake's agent is tested on the others too.
+          java-version: |
+            8
+            17
+            25
           cache: maven
       - name: Test
         run: mvn -B test
@@ -220,6 +235,18 @@ jobs:
             target/surefire-reports/TEST-*.xml
             target/jacoco.exec
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: classes-windows
+          path: target/classes/
+          if-no-files-found: warn
+          retention-days: 7
+      # The Windows games use the build job's dawn-fake; its agent hooks each system's name lookup and trust store.
+      - name: Build and test dawn-fake
+        run: |
+          export FAKE_JVMS="$JAVA_HOME_8_X64;$JAVA_HOME_17_X64"
+          mvn -B -f .github/dawn-fake/pom.xml package
 
   # Verity's plan mode decides the runners: how many, the Linux/Windows split, which targets each gets, and the
   # cache groups. It learns run times from this workflow's last finished run.
@@ -249,7 +276,7 @@ jobs:
       - name: Point the profile at the jars
         run: .github/scripts/verity_profile.sh
       - id: plan
-        uses: prometheusreengineering/verity@v1
+        uses: prometheusreengineering/verity@v2
         with:
           mode: plan
           profile: verity.json
@@ -281,7 +308,7 @@ jobs:
           name: prometheus-loader
       # Dawn's client for the Forge and NeoForge games, this OS's files only. Its browser (CEF) alone is hundreds of MB,
       # so the store is cached, by the manifests it comes from.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: deps/dawn/store
           key: dawn-store-${{ runner.os }}-${{ hashFiles('deps/dawn/*/manifest.json') }}
@@ -294,15 +321,14 @@ jobs:
       - name: Point the profile at the jars
         shell: bash
         run: .github/scripts/verity_profile.sh
-      - uses: prometheusreengineering/verity@v1
+      - uses: prometheusreengineering/verity@v2
         with:
           profile: verity.json
           job: ${{ toJSON(matrix) }}
 
-  # Every version on both OSes, signed in to a recording: each job runs its own dawn-replay, serving the test account's
-  # session, sanitized, from minecraft-dawn-data's snapshot branch on 127.0.0.1:443, and replay-agent sends the game's
-  # api.dawn.gg there. Dawn Loader's manifest for each version comes from the build job's deps/dawn. No secret is
-  # involved: the recording holds no token, and Dawn gets the replay's own test token.
+  # Every version on both OSes, signed in to a fake Dawn: each job runs its own dawn-fake on 127.0.0.1:443, and its agent
+  # sends the game's api.dawn.gg there. The catalog and Dawn Loader's manifest for each version come from the build job's
+  # deps/dawn. No secret is involved: the user is made up, and Dawn gets the fake's own test token.
   verity:
     name: ${{ matrix.name }}
     needs: [plan, prepare]
@@ -325,14 +351,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: prometheus-loader
-      # dawn-replay is Java 21.
+      # dawn-fake is Java 25.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       # Dawn's client for the Forge and NeoForge games, this OS's files only. Its browser (CEF) alone is hundreds of MB,
       # so the store is cached, by the manifests it comes from.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: deps/dawn/store
           key: dawn-store-${{ runner.os }}-${{ hashFiles('deps/dawn/*/manifest.json') }}
@@ -344,7 +370,7 @@ jobs:
           "$py" -I .github/scripts/dawn_targets.py fetch
       # What Dawn Loader downloads at every start and every Fabric version shares (dawn_targets.py seed): about 1,700
       # files, which each game would otherwise download again. By the manifests and indexes it comes from.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: deps/dawn/seed
           key: dawn-seed-${{ runner.os }}-${{ hashFiles('deps/dawn/fabric/*.json') }}
@@ -359,18 +385,18 @@ jobs:
         with:
           name: jacoco
           path: jacoco
-      - name: Start the recorded Dawn backend
+      - name: Start dawn-fake
         shell: bash
         run: |
           # Dawn's websocket only connects to port 443.
           if [ "$RUNNER_OS" = Linux ]; then sudo sysctl -q -w net.ipv4.ip_unprivileged_port_start=443; fi
           .github/scripts/verity_profile.sh
-          .github/scripts/replay_start.sh
+          .github/scripts/fake_start.sh
       - name: Run Verity
         id: verity
-        uses: prometheusreengineering/verity@v1
+        uses: prometheusreengineering/verity@v2
         with:
-          profile: verity-replay.json
+          profile: verity-fake.json
           job: ${{ toJSON(matrix) }}
       # The checks as test cases, and the games' coverage with their classes. pr-report.yml reads the OS from the
       # name's last part.
@@ -387,14 +413,13 @@ jobs:
           name: games-${{ strategy.job-index }}-${{ runner.os }}
           path: games/
           if-no-files-found: warn
-      - name: Stop the replay
+      - name: Stop dawn-fake
         if: always()
         shell: bash
-        run: .github/scripts/replay_stop.sh
+        run: .github/scripts/fake_stop.sh
 
-  # One game against Dawn's real server, anonymous (no Dawn login): the recording can't show a change to Dawn's API
-  # until minecraft-dawn-data records it again, this game shows it the same day. The version minecraft-dawn-data
-  # records, on Linux.
+  # One game against Dawn's real server, anonymous (no Dawn login), on Linux: dawn-fake can't show a change to Dawn's
+  # API, this game shows it the same day.
   live:
     name: Live
     needs: build
@@ -412,7 +437,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: prometheus-loader
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: deps/dawn/seed
           key: dawn-seed-${{ runner.os }}-${{ hashFiles('deps/dawn/fabric/*.json') }}
@@ -427,7 +452,7 @@ jobs:
         run: .github/scripts/verity_profile.sh
       - name: Run Verity
         id: verity
-        uses: prometheusreengineering/verity@v1
+        uses: prometheusreengineering/verity@v2
         with:
           profile: verity.json
           only: ${{ env.LIVE_TARGET }}
@@ -469,7 +494,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
-          pattern: "{classes,jacoco,unit-*,games-*}"
+          pattern: "{classes-*,jacoco,unit-*,games-*}"
       - name: Report
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -478,20 +503,23 @@ jobs:
           cli=artifacts/jacoco/jacococli.jar
           mkdir -p reports coverage-summary coverage-report
           runs=()
-          # name, file name, exec files...
+          # name, file name, classes, exec files...
           report() {
-            local name="$1" file="$2"; shift 2
+            local name="$1" file="$2" classes="$3"; shift 3
             [ $# -gt 0 ] || { echo "::warning::No coverage data for $name"; return; }
             java -jar "$cli" merge "$@" --destfile "reports/$file.exec" > /dev/null
-            java -jar "$cli" report "reports/$file.exec" --classfiles artifacts/classes --sourcefiles src/main/java \
-              --xml "reports/$file.xml" --html "coverage-report/$file" --name "$name" > /dev/null
+            java -jar "$cli" report "reports/$file.exec" --classfiles "$classes" --sourcefiles src/main/java \
+              --xml "reports/$file.xml" --html "coverage-report/$file" --name "$name" 2>&1 | tee "reports/$file.log"
+            if grep -q "does not match" "reports/$file.log"; then
+              echo "::warning::Some of the $name coverage didn't match its class files and was left out."
+            fi
             runs+=(--run "$name=reports/$file.xml")
           }
           shopt -s nullglob
           linux=(artifacts/unit-linux/jacoco.exec); windows=(artifacts/unit-windows/jacoco.exec)
           games=(artifacts/games-*/)
-          report "Unit (Linux)" unit-linux "${linux[@]}"
-          report "Unit (Windows)" unit-windows "${windows[@]}"
+          report "Unit (Linux)" unit-linux artifacts/classes-linux "${linux[@]}"
+          report "Unit (Windows)" unit-windows artifacts/classes-windows "${windows[@]}"
           if [ ${#games[@]} -gt 0 ]; then
             while IFS= read -r xml; do
               xml="${xml%$'\r'}"
