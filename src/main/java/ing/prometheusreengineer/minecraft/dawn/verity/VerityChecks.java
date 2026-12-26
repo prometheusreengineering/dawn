@@ -23,8 +23,8 @@ import java.util.concurrent.TimeUnit;
  * launcher), the catalog came through the proxy and was unlocked, and the pinner found Dawn's cosmetics map
  * in the Feather build Dawn Loader downloaded (the reflection a Dawn update is most likely to break).
  * <br>
- * With {@code prometheus.verity.dawnUser} set, the run is signed in, as that user, to dawn-fake, Dawn's
- * backend on loopback ({@code verity-fake.json}, from {@code .github/scripts/fake_start.sh}). Then Dawn also
+ * With {@code prometheus.verity.dawnUser} set, the run is signed in: {@code verity-replay.json} plays a recorded Dawn
+ * session back from minecraft-dawn-data ({@code .github/scripts/replay_start.sh}), as that user. Then Dawn also
  * asks for the account's profile, owned and equipped cosmetics, and {@link SignedInChecks} checks the wardrobe.
  */
 public final class VerityChecks {
@@ -33,7 +33,7 @@ public final class VerityChecks {
     /** Dawn Loader downloads the client (about 200 MB) on first start, before it asks for anything. */
     static final long DEFAULT_TIMEOUT_SEC = 600;
     static final String TIMEOUT = "prometheus.verity.timeout";
-    /** The dawn-fake user the game signs in as; unset for the anonymous runs. */
+    /** The Dawn user the replayed session signs in as; unset for the anonymous runs. */
     static final String DAWN_USER = "prometheus.verity.dawnUser";
 
     /** The patch is up: checks the environment now, and the rest as Dawn comes up, on a thread of its own. */

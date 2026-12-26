@@ -10,7 +10,7 @@
 # files), and -Dprometheus.folder names it relative to the game's working directory. Verity runs several games at once
 # on a runner, and with one shared folder a game's saves (equipped.json) overwrite another's between its save and check.
 #
-# With jacoco/jacocoagent.jar present (the verity and live jobs download it), every game also runs with the JaCoCo
+# With jacoco/jacocoagent.jar present (the verity jobs download it), every game also runs with the JaCoCo
 # agent, measuring the patch's classes into coverage/game.exec; verity/Coverage writes it before Verity stops the game.
 # The game's class loaders change the patch's bytecode, so the agent keeps the classes as each game ran them in
 # coverage/classes: the data only matches those ("$PROMETHEUS_CI/game_coverage.py").
