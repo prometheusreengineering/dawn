@@ -6,7 +6,7 @@
 
     <groupId>ing.prometheusreengineer.minecraft</groupId>
     <artifactId>prometheus</artifactId>
-    <version>2.0.4-dawn</version>
+    <version>2.1.0-dawn</version>
     <description>The Prometheus' patch for Dawn Client.</description>
 
     <repositories>
