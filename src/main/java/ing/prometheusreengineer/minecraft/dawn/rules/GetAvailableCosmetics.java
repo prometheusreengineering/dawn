@@ -49,6 +49,7 @@ public final class GetAvailableCosmetics extends BaseRule {
             if (next instanceof String && !((String) next).isEmpty()) return res;
             missing = LegacyCosmetics.missingFrom(listed);
         }
+        LegacyCosmetics.update();
         if (missing.isEmpty()) return res;
         items.addAll(missing);
         Json.set(json, "items", items);
