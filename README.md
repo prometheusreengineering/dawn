@@ -28,10 +28,14 @@ That's every version Dawn ships, with Feather or with Dawn Loader standalone in 
 
 - **Every cosmetic unlocked**: Dawn's wardrobe shows its whole catalog as yours, so you can equip anything in it.
 - **What you equip is kept** on this computer and comes back after a restart.
+- **Nothing goes away**: a cosmetic Dawn stops offering stays in your game.
 - **You see it in game**: your cosmetics render on your player, not just in the wardrobe.
 - **Works from Dawn's launcher too**: the wardrobe opens in game instead of in the launcher (see
   [Dawn's launcher](#dawns-launcher)).
-- **Checked on every Dawn version**: every version Dawn ships is started in game every day, signed out and signed in.
+- **Safe across Dawn updates**: if an update changes something Prometheus relies on, that part is skipped instead of
+  crashing your game.
+- **Checked on every Dawn version**: every version Dawn ships is started in game every day, signed in to a recorded
+  session.
 
 > [!NOTE]
 > Everything is unlocked in your game only. Dawn's servers never see what you equip with Prometheus, so other players
@@ -56,7 +60,7 @@ To use another folder, set the `PROMETHEUS_FOLDER` environment variable. Inside 
 | `dawn/cosmetics.json` | Every cosmetic Dawn has ever listed, so ones it takes out stay available.       |
 | `dawn/captures/`      | Every answer Dawn's servers sent, if you want to look inside.                  |
 | `dawn/mappings.json`  | Where Prometheus found Dawn's cosmetics in its code, so the next start is quicker. |
-| `logs/dawn.log`       | What Prometheus did, and anything that went wrong. Attach it to bug reports.   |
+| `logs/dawn.log`       | What Prometheus did, and anything it had to skip. Attach it to bug reports.  |
 
 Any setting can also be given as `-Dprometheus.dawn.<name>=<value>` or `PROMETHEUS_DAWN_<NAME>`. Older versions kept
 these files in the instance's `prometheus/dawn`; they're moved over once.
