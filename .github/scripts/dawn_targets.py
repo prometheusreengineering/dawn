@@ -3,7 +3,8 @@
 
   dawn_targets.py plan [profile]   Asks Dawn which versions it ships and writes them into the profile (verity.json):
                                    one target per version, and for the Forge and NeoForge ones a mods entry and the
-                                   class-path agent. Saves each manifest under deps/dawn/<target>/ and the profile as
+                                   class-path agent. Saves each manifest under deps/dawn/<target>/, Dawn's cosmetics
+                                   catalog as deps/dawn/catalog.json (dawn-fake answers with both) and the profile as
                                    deps/dawn/verity.json, for the other jobs.
   dawn_targets.py fetch            Downloads, for this OS, every Forge and NeoForge target's Dawn files into
                                    deps/dawn/store/ (by SHA-1, so targets share them and a cache can keep them), puts
@@ -54,6 +55,8 @@ from urllib.parse import urlparse
 
 MOJANG = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 DAWN = "https://api.dawn.gg/v2/deployments/game/stable/{}/manifest.json"
+# Every cosmetic, public like the manifests: one page of 1000 holds them all, and plan fails once it doesn't.
+CATALOG = "https://api.dawn.gg/v2/cosmetics/catalog?page_size=1000"
 # What Dawn Loader standalone reads at every start besides the manifest (ChainEntrypoint, AssetHandler).
 CHAIN_INDEX = "https://cdn.dawn.gg/files/standalone/chainloader/index.json"
 ASSETS_INDEX = "https://assets.dawn.gg/assets/assets_index.json"
@@ -125,6 +128,17 @@ def loader_version(target, manifest):
     return None  # Verity's recommended build
 
 
+def save_catalog():
+    body = get(CATALOG)
+    catalog = json.loads(body) if body else {}
+    if not catalog.get("items"):
+        raise SystemExit("Dawn's catalog has no cosmetics: its API changed?")
+    if (catalog.get("page") or {}).get("nextPageToken"):
+        raise SystemExit("Dawn's catalog no longer fits in one page: %s" % CATALOG)
+    write_json(os.path.join(DEPS, "catalog.json"), catalog)
+    print("Dawn's catalog has %d cosmetics" % len(catalog["items"]))
+
+
 def plan(profile_path):
     with open(profile_path, encoding="utf-8") as f:
         profile = json.load(f)
@@ -153,6 +167,7 @@ def plan(profile_path):
         raise SystemExit("Dawn answered no manifest: its API changed?")
     for url in (CHAIN_INDEX, ASSETS_INDEX):
         write_json(os.path.join(FABRIC, url.split("/")[-1]), json.loads(get(url)))
+    save_catalog()
 
     profile["targets"] = targets
     # Ours replace any from an earlier run, the rest (stage 0, Dawn Loader standalone, Fabric API) stay.
