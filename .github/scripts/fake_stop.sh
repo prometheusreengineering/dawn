@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stops the dawn-fake .github/scripts/fake_start.sh started and lists what it had no answer for, in the job summary
+# Stops the dawn-fake .github/scripts/fake_start.sh started and lists what it had no answer for, in the log and the job summary
 # when there is one. Run from the repository root.
 set -euo pipefail
 
@@ -8,7 +8,7 @@ if [ -f fake/server.pid ]; then
   rm -f fake/server.pid
 fi
 
-summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 {
   echo "### Requests dawn-fake had no answer for"
   if [ -s fake/unanswered.txt ]; then
@@ -18,4 +18,4 @@ summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   else
     echo "None."
   fi
-} >> "$summary"
+} | tee -a "$summary"
