@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the recorded Dawn backend and writes verity-replay.json: verity.json's games, signed in to it. Run from the
 # repository root, after .github/scripts/verity_profile.sh, so verity.json has the loader's paths and, in CI, every
-# version Dawn ships. It needs Java 25, minecraft-dawn-data's snapshot in replay/ (recording.py fetch) and
+# version Dawn ships. It needs Java 25, dawn-data's snapshot in replay/ (recording.py fetch) and
 # $PROMETHEUS_CI, the folder of prometheusreengineering/.github's CI scripts.
 #
 # dawn-replay listens on 127.0.0.1:443 in the background. Dawn Loader asks api.dawn.gg for its version's manifest before

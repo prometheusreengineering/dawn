@@ -13,7 +13,7 @@ captures/
 /loader/
 /deps/
 /prometheus/
-# minecraft-dawn-data's snapshot and the running replay (.github/scripts/replay_start.sh)
+# dawn-data's snapshot and the running replay (.github/scripts/replay_start.sh)
 /replay/
 /verity-replay.json
 /verity-report/

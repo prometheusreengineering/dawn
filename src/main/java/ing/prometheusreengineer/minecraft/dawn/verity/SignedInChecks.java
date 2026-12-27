@@ -30,7 +30,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * The wardrobe of a signed-in Dawn, played back from a recording of the test account (minecraft-dawn-data's snapshot):
+ * The wardrobe of a signed-in Dawn, played back from a recording of the test account (dawn-data's snapshot):
  * Dawn signed in as the recording's user, the proxy answered its owned cosmetics with the whole catalog, and equipping
  * a cosmetic through the proxy, as the wardrobe does, is answered, saved, read back and pinned on the local player, a
  * second one in another slot is worn with it, and unequipping them undoes all that.
