@@ -3,7 +3,7 @@
 # target/ (the patch) and loader/ (stage 0, the core and patches.json, from the build job) already downloaded.
 #
 # The game only gets stage 0 and Dawn Loader (verity.json's mods); the core and the patch come from the paths below, as
-# -Dprometheus.core.path and -Dprometheus.patch.minecraft-dawn.path, and the core reads patches.json from the
+# -Dprometheus.core.path and -Dprometheus.patch.dawn.path, and the core reads patches.json from the
 # prometheus folder's cache, offline, so a run never asks GitHub for anything.
 #
 # Each game gets its own prometheus folder: ./prometheus is copied to .prometheus in its game directory (the profile's
@@ -59,6 +59,8 @@ jq --arg folder "$folder" \
         "-Dprometheus.folder=" + $folder,
         "-Dprometheus.offline=true",
         "-Dprometheus.core.path=" + $core,
+        "-Dprometheus.patch.dawn.path=" + $patch,
+        # its name in patches.json before the repository was renamed
         "-Dprometheus.patch.minecraft-dawn.path=" + $patch
       ] + (if $agent == "" then [] else [$agent] end)
     | .files = [{from: $prepared, to: $folder}] + (.files // [])' "$profile" > profile.json

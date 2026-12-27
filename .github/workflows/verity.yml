@@ -7,8 +7,8 @@ name: Verity
 # ones get Dawn's client from the manifest, as Dawn's launcher installs it (dawn_targets.py fetch, ClasspathAgent).
 #
 # The games use Verity's offline account, so no client signs in to Microsoft. The verity jobs run every version signed
-# in to a recorded session of the test account (minecraft-dawn-data's snapshot, played back on loopback) and check the
-# wardrobe, as minecraft-essential's games replay Essential's. minecraft-dawn-data records it from Dawn's real server
+# in to a recorded session of the test account (dawn-data's snapshot, played back on loopback) and check the
+# wardrobe, as essential's games replay Essential's. dawn-data records it from Dawn's real server
 # every 6 hours. This workflow needs no account, no token and no environment.
 #
 # Unit tests run in the build (Linux) and in their own job on Windows; every game runs with the JaCoCo
@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       loader_ref:
-        description: "Build the Prometheus loader from this prometheus-minecraft branch, tag or commit (empty: its latest release)"
+        description: "Build the Prometheus loader from this branch, tag or commit of its repository (empty: its latest release)"
         required: false
         default: ""
 
@@ -56,7 +56,7 @@ env:
   DAWN_LOADER: https://cdn.dawn.gg/files/standalone/libraries/dawn-standalone.jar
   # The Prometheus loader the games start with (the patch has no entry points of its own): its latest release, which
   # is what players run, since the core asks GitHub for it on every launch. A manual run can build it from a
-  # prometheus-minecraft ref instead, to try a loader change before it's released.
+  # prometheus ref instead, to try a loader change before it's released.
   LOADER_REF: ${{ inputs.loader_ref }}
   # The JaCoCo the build's unit tests use, for the games' agent and the coverage report.
   JACOCO: "0.8.14"
@@ -138,12 +138,12 @@ jobs:
         if: env.LOADER_REF == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: prometheusreengineering/prometheus-minecraft
+          REPO: prometheusreengineering/prometheus
         run: |
           tag="$(gh release view --repo "$REPO" --json tagName -q .tagName)"
           mkdir loader
           gh release download "$tag" --repo "$REPO" --dir loader \
-            --pattern 'prometheus-*-minecraft.jar' --pattern prometheus-core.jar --pattern prometheus-core.jar.sha256
+            --pattern 'prometheus-[0-9]*.jar' --pattern prometheus-core.jar --pattern prometheus-core.jar.sha256
           echo "$(cut -c1-64 loader/prometheus-core.jar.sha256)  loader/prometheus-core.jar" | sha256sum -c -
           rm loader/prometheus-core.jar.sha256
           curl -fsSL --retry 5 --retry-all-errors -o loader/patches.json "https://raw.githubusercontent.com/$REPO/main/patches.json"
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/checkout@v7
         if: env.LOADER_REF != ''
         with:
-          repository: prometheusreengineering/prometheus-minecraft
+          repository: prometheusreengineering/prometheus
           ref: ${{ env.LOADER_REF }}
           path: loader-src
           persist-credentials: false
@@ -160,12 +160,12 @@ jobs:
         if: env.LOADER_REF != ''
         run: |
           lib="v$(sed -n 's:.*<minecraft-lib.version>\(.*\)</minecraft-lib.version>.*:\1:p' loader-src/pom.xml)"
-          git clone -q --depth 1 --branch "$lib" https://github.com/prometheusreengineering/minecraft-lib lib-src
+          git clone -q --depth 1 --branch "$lib" https://github.com/prometheusreengineering/lib lib-src
           mvn -B -f lib-src/pom.xml install -DskipTests -Dmaven.javadoc.skip=true -Dgpg.skip
           mvn -B -f loader-src/pom.xml -pl stage0,core -am package -DskipTests
           mkdir loader
-          cp loader-src/stage0/target/prometheus-*-minecraft.jar loader-src/core/target/prometheus-core.jar loader-src/patches.json loader/
-          echo "Prometheus loader from prometheus-minecraft@$LOADER_REF ($(git -C loader-src rev-parse --short HEAD)), minecraft-lib $lib" >> "$GITHUB_STEP_SUMMARY"
+          cp loader-src/stage0/target/prometheus-[0-9]*.jar loader-src/core/target/prometheus-core.jar loader-src/patches.json loader/
+          echo "Prometheus loader from prometheus@$LOADER_REF ($(git -C loader-src rev-parse --short HEAD)), minecraft-lib $lib" >> "$GITHUB_STEP_SUMMARY"
       # Once per run, so every game gets the same copy.
       - name: Fetch Dawn Loader
         run: |
@@ -193,7 +193,7 @@ jobs:
       # fail every pull request.
       - uses: prometheusreengineering/.github/ci@v1
       - name: Fetch the recorded session
-        run: python3 -I "$PROMETHEUS_CI/recording.py" fetch prometheusreengineering/minecraft-dawn-data replay
+        run: python3 -I "$PROMETHEUS_CI/recording.py" fetch prometheusreengineering/dawn-data replay
       - uses: actions/upload-artifact@v7
         with:
           name: replay

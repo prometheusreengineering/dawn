@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * Every cosmetic Dawn's catalog has ever listed, as its catalog entry, so the ones Dawn takes out of it stay in the
- * wardrobe ({@link GetAvailableCosmetics}). minecraft-dawn-data's record workflow keeps the list up to date;
+ * wardrobe ({@link GetAvailableCosmetics}). dawn-data's record workflow keeps the list up to date;
  * {@code cosmetics.json} is the last copy downloaded.
  */
 public final class LegacyCosmetics {
@@ -24,7 +24,7 @@ public final class LegacyCosmetics {
 
     private static final Log log = Log.get("dawn", "cosmetics");
     static final String DOWNLOAD_URL =
-            "https://raw.githubusercontent.com/prometheusreengineering/minecraft-dawn-data/main/cosmetics.json";
+            "https://raw.githubusercontent.com/prometheusreengineering/dawn-data/main/cosmetics.json";
 
     /** Catalog entries by cosmetic id. */
     private static volatile Map<String, Object> entries = Collections.emptyMap();

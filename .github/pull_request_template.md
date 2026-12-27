@@ -18,5 +18,5 @@ recording, plus one game against Dawn's real server. -->
 - [ ] New proxy rules are registered in `PrometheusDawnRules` and match only the requests they change.
 - [ ] Dawn's renamed classes are found by their structure (as `FeatherMapping` does), never by their names, which
       change with every Dawn build.
-- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/minecraft-dawn/blob/master/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
+- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/dawn/blob/master/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
       this PR.

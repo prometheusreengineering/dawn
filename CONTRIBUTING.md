@@ -5,7 +5,7 @@ Want help contributing? Join the [Discord](https://discord.gg/BFDWmPfmXg)!
 ## Code Contributions
 
 The patch has no loader entry points or mod metadata: the
-[Prometheus loader](https://github.com/prometheusreengineering/prometheus-minecraft) adds the jar to the game's class
+[Prometheus loader](https://github.com/prometheusreengineering/prometheus) adds the jar to the game's class
 path and calls [`PrometheusDawn`](src/main/java/ing/prometheusreengineer/minecraft/dawn/PrometheusDawn.java) (declared in
 `META-INF/services`) before any mod's entrypoint. It doesn't change Dawn's code:
 
@@ -41,12 +41,12 @@ change added that nothing ran.
 
 ### Running it in game
 
-1. Install the [Prometheus loader](https://github.com/prometheusreengineering/prometheus-minecraft/releases/latest) in
+1. Install the [Prometheus loader](https://github.com/prometheusreengineering/prometheus/releases/latest) in
    the `mods` folder of a game that runs Dawn: a Feather instance, or another launcher's instance with Dawn Loader
    standalone.
 2. Add this JVM argument to that game, so the loader takes your build instead of downloading the released patch:
    ```
-   -Dprometheus.patch.minecraft-dawn.path=<this repo>/target/prometheus-<version>-dawn.jar
+   -Dprometheus.patch.dawn.path=<this repo>/target/prometheus-<version>-dawn.jar
    ```
    Add `-Dprometheus.debug=true` for debug lines too.
 3. Start the game. The patch logs to `logs/dawn.log` in the Prometheus folder (`%APPDATA%\.minecraft\prometheus` on
@@ -87,7 +87,7 @@ NeoForge versions get Dawn's client as its launcher installs it, from the manife
 in the mods folder; its libraries, natives, library versions (Forge) and LWJGL agent (NeoForge) through
 `.github/classpath-agent`; and on Forge the Mixin setup the launcher passes on its command line, from a jar in the mods
 folder. Every game is signed in to a recording of the test account
-([minecraft-dawn-data](https://github.com/prometheusreengineering/minecraft-dawn-data), played back by
+([dawn-data](https://github.com/prometheusreengineering/dawn-data), played back by
 `.github/scripts/replay_start.sh`), and
 `verity/VerityChecks` checks that the launcher link is off (the games start with `dawn.ipc.enabled=true`, as the
 launcher's do), the proxy takes Dawn's requests and unlocks the catalog, and the pinner finds Dawn's cosmetics map in the
@@ -109,5 +109,5 @@ the unit tests, Verity and coverage badges to the orphan `badges` branch. A new 
 in progress; a push to `master` whose code a successful run already tested, usually a merge, skips every job, while
 schedules and manual runs always run, so the badges refresh with the scheduled run, not a merge. The JaCoCo jars are cached by version, since
 Maven Central sometimes answers CI's downloads with 404 or 429. The games start with the Prometheus loader's latest
-release, as players do; a manual run's `loader_ref` input builds it from a prometheus-minecraft branch instead. Those scripts, what `pr-report.yml` does and the `duplicates` step come from [prometheusreengineering/.github](https://github.com/prometheusreengineering/.github): change them
+release, as players do; a manual run's `loader_ref` input builds it from a prometheus branch instead. Those scripts, what `pr-report.yml` does and the `duplicates` step come from [prometheusreengineering/.github](https://github.com/prometheusreengineering/.github): change them
 there, never here.

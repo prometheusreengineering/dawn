@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * in the Feather build Dawn Loader downloaded (the reflection a Dawn update is most likely to break).
  * <br>
  * With {@code prometheus.verity.dawnUser} set, the run is signed in: {@code verity-replay.json} plays a recorded Dawn
- * session back from minecraft-dawn-data ({@code .github/scripts/replay_start.sh}), as that user. Then Dawn also
+ * session back from dawn-data ({@code .github/scripts/replay_start.sh}), as that user. Then Dawn also
  * asks for the account's profile, owned and equipped cosmetics, and {@link SignedInChecks} checks the wardrobe.
  */
 public final class VerityChecks {
