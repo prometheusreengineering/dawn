@@ -59,9 +59,7 @@ jq --arg folder "$folder" \
         "-Dprometheus.folder=" + $folder,
         "-Dprometheus.offline=true",
         "-Dprometheus.core.path=" + $core,
-        "-Dprometheus.patch.dawn.path=" + $patch,
-        # its name in patches.json before the repository was renamed
-        "-Dprometheus.patch.minecraft-dawn.path=" + $patch
+        "-Dprometheus.patch.dawn.path=" + $patch
       ] + (if $agent == "" then [] else [$agent] end)
     | .files = [{from: $prepared, to: $folder}] + (.files // [])' "$profile" > profile.json
 mv profile.json "$profile"
