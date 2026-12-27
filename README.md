@@ -3,11 +3,11 @@
 A [Prometheus](https://github.com/prometheusreengineering/prometheus-minecraft) patch for Dawn that unlocks every
 cosmetic in its catalog, in your game.
 
-[![Download Count](https://img.shields.io/github/downloads/prometheusreengineering/minecraft-dawn/total?style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-dawn/releases/)
-[![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
-[![Unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-dawn%2Fbadges%2Funit-tests.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
-[![Verity](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-dawn%2Fbadges%2Fgames.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-dawn%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
+[![Download Count](https://raw.githubusercontent.com/prometheusreengineering/.github/badges/minecraft-dawn/downloads.svg)](https://github.com/prometheusreengineering/minecraft-dawn/releases/)
+[![Discord](https://raw.githubusercontent.com/prometheusreengineering/.github/badges/discord.svg)](https://discord.gg/BFDWmPfmXg)
+[![Unit tests](https://raw.githubusercontent.com/prometheusreengineering/minecraft-dawn/badges/unit-tests.svg)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
+[![Verity](https://raw.githubusercontent.com/prometheusreengineering/minecraft-dawn/badges/games.svg)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
+[![Coverage](https://raw.githubusercontent.com/prometheusreengineering/minecraft-dawn/badges/coverage.svg)](https://github.com/prometheusreengineering/minecraft-dawn/actions/workflows/verity.yml)
 
 ## Compatibility
 
