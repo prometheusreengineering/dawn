@@ -58,6 +58,8 @@ DAWN = "https://api.dawn.gg/v2/deployments/game/stable/{}/manifest.json"
 CHAIN_INDEX = "https://cdn.dawn.gg/files/standalone/chainloader/index.json"
 ASSETS_INDEX = "https://assets.dawn.gg/assets/assets_index.json"
 ASSETS = "https://assets.dawn.gg/assets/"
+# Where Dawn mirrors other hosts' libraries: <MIRROR><original host>/<path>.
+MIRROR = "https://cdn.dawn.gg/files/mirror/"
 OLDEST = "1.8.9"
 LOADERS = ("forge", "fabric", "neoforge")
 # Libraries Verity installs itself, with vanilla and the loader.
@@ -215,6 +217,13 @@ def allowed(entry, os_name):
     return allow
 
 
+def origin(url):
+    """The host a library comes from, also when Dawn mirrors it."""
+    if url.startswith(MIRROR):
+        return url[len(MIRROR):].split("/")[0]
+    return urlparse(url).netloc
+
+
 def maven(entry):
     """(folder, version) of a library's Maven path: org/ow2/asm/asm-all/5.2/asm-all-5.2.jar -> org/ow2/asm/asm-all, 5.2"""
     parts = entry["name"].split("/")
@@ -268,7 +277,7 @@ def fetch():
         for entry in manifest.get("libraries", []):
             if not allowed(entry, os_name):
                 continue
-            host = urlparse(entry["url"]).netloc
+            host = origin(entry["url"])
             if host in GAME_JARS:
                 continue
             if host in NOT_DAWN:
