@@ -77,6 +77,22 @@ FABRIC = os.path.join(DEPS, "fabric")
 SEED = os.path.join(DEPS, "seed")
 AGENT = "deps/dawn/classpath-agent.jar"
 USER_AGENT = "prometheus-dawn-ci"
+# The longest one file may take before it's tried again; the largest, hundreds of MB, takes seconds.
+DOWNLOAD_SECONDS = 180
+
+
+def read(response):
+    """The body. urlopen's timeout only ends a silent connection, and Dawn's CDN has sent a file over two hours."""
+    deadline = time.monotonic() + DOWNLOAD_SECONDS
+    body = bytearray()
+    while chunk := response.read1(1 << 20):
+        body += chunk
+        if time.monotonic() > deadline:
+            raise TimeoutError("only %d bytes in %d s" % (len(body), DOWNLOAD_SECONDS))
+    size = response.headers["Content-Length"]
+    if size and len(body) != int(size):
+        raise ConnectionError("%d of %s bytes" % (len(body), size))
+    return bytes(body)
 
 
 def get(url, attempts=5):
@@ -85,15 +101,18 @@ def get(url, attempts=5):
         try:
             request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(request, timeout=60) as response:
-                return response.read()
+                return read(response)
         except urllib.error.HTTPError as e:
             if e.code in (404, 412):
                 return None
             if attempt == attempts - 1 or e.code < 500 and e.code != 429:
                 raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            error = e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt == attempts - 1:
-                raise
+                raise SystemExit("cannot download %s: %s" % (url, e))
+            error = e
+        print("%s: %s; trying again" % (url, error), file=sys.stderr, flush=True)
         time.sleep(2 * (attempt + 1))
 
 
